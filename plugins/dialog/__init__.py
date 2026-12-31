@@ -181,24 +181,32 @@ async def _hook(event: PluginLoadedSuccess):
 
 
 @use(RunStarted)
-async def _assign_reaction_start(sess: Session):
+async def _assign_reaction_start(sess: Session | None = None):
+    if not sess:
+        return
     if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
         await sess.reaction_create("289")
 
 
 @use(RunCompleted)
-async def _assign_reaction_finish(sess: Session):
+async def _assign_reaction_finish(sess: Session| None = None):
+    if not sess:
+        return
     if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
         await sess.reaction_create("478")
 
 
 @use(RunError)
-async def _assign_reaction_error(sess: Session):
+async def _assign_reaction_error(sess: Session| None = None):
+    if not sess:
+        return
     if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
         await sess.reaction_create("357")
 
 
 @use(RunCancelled)
-async def _assign_reaction_cancel(sess: Session):
+async def _assign_reaction_cancel(sess: Session| None = None):
+    if not sess:
+        return
     if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
         await sess.reaction_create("479")
