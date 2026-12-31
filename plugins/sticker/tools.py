@@ -28,6 +28,29 @@ class StickerChoice(BaseModel):
 
 
 @register_tool
+async def search_stickers(query: str) -> str:
+    """搜索表情包并返回可用 ID，供回复中的 sticker:// 引用使用。
+
+    Args:
+        query (str): 表情包的画面或情绪描述。
+    """
+    if not _conf.enabled:
+        return STOP
+
+    if not query.strip():
+        return "请提供要搜索的画面或情绪描述。"
+
+    candidates = get_store().search(query, 12)
+    if not candidates:
+        return "没有找到匹配的表情包。"
+
+    return "\n".join(
+        f"- ID: {item.id}｜描述: {item.description}｜情绪: {item.emotion}｜标签: {'、'.join(item.tags)}"
+        for item in candidates
+    )
+
+
+@register_tool
 async def send_sticker(session: Session, query: str):
     """发送一个表情包。query 可以是表情包 id，也可以是画面或情绪描述。
 
@@ -99,4 +122,4 @@ async def _choose(query: str, candidates):
     return None
 
 
-__all__ = ["STICKER_SELECT_PROMPT", "StickerChoice", "send_sticker"]
+__all__ = ["STICKER_SELECT_PROMPT", "StickerChoice", "search_stickers", "send_sticker"]

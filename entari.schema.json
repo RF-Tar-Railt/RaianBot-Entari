@@ -2927,6 +2927,32 @@
             }
           }
         },
+        "dialog": {
+          "type": "object",
+          "title": "DialogConfig",
+          "properties": {
+            "noticeme_filter_qqbot": {
+              "type": "boolean",
+              "default": true,
+              "description": "是否过滤 QQBot 下 @起始的 ai对话请求",
+              "title": "Noticeme Filter Qqbot"
+            },
+            "$disable": {
+              "type": "string",
+              "description": "Expression for whether disable this plugin"
+            },
+            "$priority": {
+              "type": "integer",
+              "description": "Plugin loading priority, lower value means higher priority (default: 16)"
+            },
+            "$filter": {
+              "type": "string",
+              "description": "Plugin filter expression, which will be evaluated in the context of the plugin"
+            }
+          },
+          "additionalProperties": false,
+          "description": "通用模板对话"
+        },
         "draw": {
           "type": "object",
           "description": "每天一次的抽签，包含大凶、凶、末吉、小吉、中吉、吉、大吉七种结果，每种结果对应一首诗; no configuration required",
@@ -3389,25 +3415,6 @@
           "title": "QWeatherConfig",
           "type": "object"
         },
-        "entari_plugin_llm.ptc": {
-          "type": "object",
-          "description": "No configuration required",
-          "additionalProperties": true,
-          "properties": {
-            "$disable": {
-              "type": "string",
-              "description": "Expression for whether disable this plugin"
-            },
-            "$priority": {
-              "type": "integer",
-              "description": "Plugin loading priority, lower value means higher priority (default: 16)"
-            },
-            "$filter": {
-              "type": "string",
-              "description": "Plugin filter expression, which will be evaluated in the context of the plugin"
-            }
-          }
-        },
         "entari_plugin_llm.ptc.bridge": {
           "type": "object",
           "description": "No configuration required",
@@ -3428,63 +3435,6 @@
           }
         },
         "entari_plugin_llm.ptc.naming": {
-          "type": "object",
-          "description": "No configuration required",
-          "additionalProperties": true,
-          "properties": {
-            "$disable": {
-              "type": "string",
-              "description": "Expression for whether disable this plugin"
-            },
-            "$priority": {
-              "type": "integer",
-              "description": "Plugin loading priority, lower value means higher priority (default: 16)"
-            },
-            "$filter": {
-              "type": "string",
-              "description": "Plugin filter expression, which will be evaluated in the context of the plugin"
-            }
-          }
-        },
-        "entari_plugin_llm.ptc.sandbox": {
-          "type": "object",
-          "description": "No configuration required",
-          "additionalProperties": true,
-          "properties": {
-            "$disable": {
-              "type": "string",
-              "description": "Expression for whether disable this plugin"
-            },
-            "$priority": {
-              "type": "integer",
-              "description": "Plugin loading priority, lower value means higher priority (default: 16)"
-            },
-            "$filter": {
-              "type": "string",
-              "description": "Plugin filter expression, which will be evaluated in the context of the plugin"
-            }
-          }
-        },
-        "entari_plugin_llm.ptc.prelude": {
-          "type": "object",
-          "description": "No configuration required",
-          "additionalProperties": true,
-          "properties": {
-            "$disable": {
-              "type": "string",
-              "description": "Expression for whether disable this plugin"
-            },
-            "$priority": {
-              "type": "integer",
-              "description": "Plugin loading priority, lower value means higher priority (default: 16)"
-            },
-            "$filter": {
-              "type": "string",
-              "description": "Plugin filter expression, which will be evaluated in the context of the plugin"
-            }
-          }
-        },
-        "entari_plugin_llm.ptc.session_runtime": {
           "type": "object",
           "description": "No configuration required",
           "additionalProperties": true,

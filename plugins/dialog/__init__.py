@@ -1,9 +1,11 @@
+import asyncio
 import json
 import random
 import re
 from collections import deque
 from pathlib import Path
 
+from agno.exceptions import ModelProviderError
 from arclet.entari import (
     Entari,
     MessageChain,
@@ -18,8 +20,11 @@ from arclet.entari import (
     local_data,
     keeping,
 )
+from arclet.entari.plugin import disable_plugin, find_plugin
+from arclet.entari.event.plugin import PluginLoadedSuccess
 from arclet.entari.event.base import ReactionAddedEvent
 from arclet.letoderea import BLOCK, Contexts
+from entari_plugin_llm.chatlog.format import format_quote_blockquote
 from entari_plugin_llm.exception import ModelNotFoundError
 from entari_plugin_llm.manager import LLMSessionManager
 from entari_plugin_llm.config import _conf as llm_conf
@@ -106,36 +111,32 @@ async def llm_dialog(
     """利用 LLM 进行对话"""
     if sess.session.event.sn in RECORD:
         return BLOCK
-    content = sess.session.content
+    content = sess.session.elements
     nickname = app.config.basic.nickname or "莱安"
     tome = False
     if is_reply_me or is_notice_me:
-        content = content
         tome = True
     elif content.startswith(nickname):
-        content = content[len(nickname) :].strip()
+        content = content.removeprefix(nickname)
         tome = True
     elif sess.session.channel.id in full_amount.get(f"{sess.account.platform}_{sess.account.self_id}", []) and random.random() < 0.1:
-        content = content
+        pass
     elif random.random() < llm_conf.get_chance_of(sess.session):
-        content = content
+        pass
     else:
         return BLOCK
     if _conf.noticeme_filter_qqbot and is_notice_me and sess.account.adapter == "qqbot":
         return BLOCK
-    if reply:
-        prefix = quote_prefix(reply)
-        if prefix:
-            content = prefix + "\n" + content
     try:
         answer = await LLMSessionManager.chat(
-            MessageChain.of(content),
+            content,
             session=sess,
             ctx=ctx,
-            addressed=tome
+            addressed=tome,
+            quote_text=await format_quote_blockquote(sess.session, reply) if reply else None,
         )
         await LLMSessionManager.send_answer(sess, answer, ctx)
-    except ModelNotFoundError as e:
+    except (RuntimeError, ModelNotFoundError, ModelProviderError) as e:
         await sess.send(MessageChain(str(e)))
     return BLOCK
 
@@ -161,6 +162,14 @@ async def llm_dialog_reaction(sess: UserSession, ctx: Contexts, event: ReactionA
             addressed=True
         )
         await LLMSessionManager.send_answer(sess, answer, ctx)
-    except ModelNotFoundError as e:
+    except (RuntimeError, ModelNotFoundError, ModelProviderError) as e:
         await sess.send(MessageChain(str(e)))
     return BLOCK
+
+
+@listen(PluginLoadedSuccess)
+async def _hook(event: PluginLoadedSuccess):
+    if event.plugin_id == "entari_plugin_llm.handlers.chat":
+        if plg := find_plugin("entari_plugin_llm.handlers.chat"):
+            if tasks := plg.disable():
+                await asyncio.wait(tasks)

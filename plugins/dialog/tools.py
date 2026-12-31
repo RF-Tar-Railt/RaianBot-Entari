@@ -1,11 +1,8 @@
-import inspect
-
 from arclet.alconna import command_manager
-from arclet.entari import MessageChain, Session
-from arclet.entari.session import STATIC_METHODS, ITERATOR_METHODS
-from satori.client import ApiProtocol
+from arclet.entari import Image, MessageChain, Session
 
 from entari_plugin_llm import register_tool
+from entari_plugin_htmlrender import HtmlRenderer, RasterOptions
 
 
 @register_tool
@@ -76,60 +73,24 @@ async def execute_command(session: Session, command_string: str, send_result: bo
     return ""
 
 
-funcs = inspect.getmembers(ApiProtocol, predicate=lambda x: inspect.isfunction(x) or inspect.ismethod(x))
-apis = [name for name, func in funcs if name not in STATIC_METHODS]
-apis.append("internal")
-
-
 @register_tool
-async def list_session_methods():
-    """列出所有可用的会话方法，方便模型调用。
-
-    Returns:
-        str: 返回一个字符串，列出所有可用的会话方法。
-    """
-    return "\n".join(apis)
-
-
-@register_tool
-async def get_session_method_details(session: Session, method_name: str):
-    """获取指定会话方法的详细信息，包括参数和返回值类型。
+async def render_html(session: Session, renderer: HtmlRenderer, html: str, width: int = 800, height: int = 600) -> bool:
+    """将 HTML 渲染为图片并发送给用户。
 
     Args:
         session (Session): 当前会话对象。
-        method_name (str): 会话方法名称。
+        renderer (HtmlRenderer): HTML 渲染器实例。
+        html (str): 要渲染的 HTML 内容。
+        width (int): 渲染图片的宽度。
+        height (int): 渲染图片的高度。
     Returns:
-        str: 返回该会话方法的详细信息。
+        bool: 图片是否成功发送给用户。
     """
-    if method_name not in apis:
-        return f"方法 {method_name} 不存在。"
-    method = getattr(session, method_name, None)
-    if not method:
-        return f"方法 {method_name} 不存在。"
-    return inspect.getdoc(method) or f"方法 {method_name} 没有文档说明。"
-
-
-@register_tool
-async def call_session_method(session: Session, method_name: str, args: dict):
-    """调用指定的会话方法，并传入参数。
-
-    Args:
-        session (Session): 当前会话对象。
-        method_name (str): 会话方法名称。
-        args (dict): 方法参数字典。
-    Returns:
-        str: 方法调用结果的字符串表示。
-    """
-    if method_name not in apis:
-        return f"方法 {method_name} 不存在。"
-    method = getattr(session, method_name, None)
-    if not method:
-        return f"方法 {method_name} 不存在。"
+    image = await renderer.rasterize_html(
+        html, raster=RasterOptions(width=width, height=height)
+    )
     try:
-        if method in ITERATOR_METHODS:
-            result = [i async for i in method(**args)]
-        else:
-            result = await method(**args)
+        res = await session.send([Image.of(raw=image.data, width=image.width, height=image.height, name="rendered-html")])
     except Exception as e:
-        return f"调用方法 {method_name} 时发生错误: {e!r}"
-    return str(result)
+        return False
+    return not not res

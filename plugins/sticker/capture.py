@@ -158,14 +158,12 @@ async def inject_sticker_instructions(event: LLMCollectVariableEvent) -> None:
         return
 
     lines = [
-        "你可以发送表情包来回复。",
-        "方式一：调用 send_sticker(query) 工具，query 是表情包 id，或画面/情绪描述。",
-        '方式二：在回复文本里直接写 <img src="sticker://表情包ID"/>，系统会自动替换成真实表情。',
+        "如果表情包能让回复更自然，可以主动调用 search_stickers(query) 工具搜索可用表情包。",
+        "query 请用画面或情绪描述；只有使用 search_stickers 返回结果中的 ID，才能在回复里写 <img src=\"sticker://ID\"/>。"
+        "不要猜测 ID 或自行编造 sticker:// 地址。",
+        "也可以调用 send_sticker(query) 直接发送。",
+        "如果没有合适的表情包，就正常用文字回复。",
     ]
-    # shown = items[:_conf.catalog_limit] if _conf.catalog_limit > 0 else []
-    # if shown:
-    #     lines.append("可用表情包（id｜描述｜情绪）：")
-    #     lines.extend(f"- {item.id}｜{item.description}｜{item.emotion}".rstrip("｜") for item in shown)
     event.instructions.append("\n".join(lines))
 
 

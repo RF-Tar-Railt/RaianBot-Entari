@@ -157,10 +157,6 @@ plugins:
       session_private_message_enabled: true
       allow_command_execute: true
 
-
-    .handlers.chat:
-      $disable: true
-
   webui: {}
 
   core:
