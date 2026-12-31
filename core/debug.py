@@ -14,7 +14,7 @@ from .utils import logger
 @plugin.listen(MessageCreatedEvent, priority=0)
 async def protect(sess: Session):
     try:
-        if sess.account.platform in ("onebot", "milky") and sess.event.user and sess.event.user.id == "3382510837":
+        if sess.account.platform == "qq-client" and sess.event.user and sess.event.user.id == "3382510837":
             return BLOCK
     except Exception as e:
         logger.warning(f"保护机制异常: {e!r}")
@@ -49,7 +49,7 @@ async def debug(sess: Session, app: Entari, db_sess: AsyncSession):
             .where(Bind.platform == sess.account.platform)
         )
         user_count = await db_sess.scalar(stmt)
-    if sess.account.platform in ("onebot", "milky"):
+    if sess.account.platform != "qq":
         guilds = [guild async for guild in sess.account.guild_list()]
         channels = [channel for guild in guilds async for channel in sess.account.channel_list(guild.id)]
         text = f"{len(guilds)} | {len(channels)}"

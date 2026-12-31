@@ -34,7 +34,7 @@ async def report(event: ExceptionEvent, app: Entari, render: md2img = md2img_get
         "traceback": tb,
     }
     superusers = EntariConfig.instance.basic.superusers
-    qqs = [int(acc) for plat in superusers for acc in superusers[plat] if plat in ("onebot", "milky")]
+    qqs = [int(acc) for plat in superusers for acc in superusers[plat] if plat == "qq-client"]
     if api and qqs:
         with suppress(Exception):
             print(
@@ -66,7 +66,7 @@ async def report(event: ExceptionEvent, app: Entari, render: md2img = md2img_get
 ```
 """
     img = await render(template.format_map(data), 1500)
-    accounts = [acc for acc in app.accounts.values() if acc.platform in ("onebot", "milky")]
+    accounts = [acc for acc in app.accounts.values() if acc.platform == "qq-client"]
     for account in accounts:
         async for friend in account.friend_list():
             if friend.user and int(friend.user.id) in qqs:

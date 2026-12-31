@@ -28,7 +28,7 @@ class StickerChoice(BaseModel):
 
 
 @register_tool
-async def search_stickers(query: str) -> str:
+async def search_stickers(query: str):
     """搜索表情包并返回可用 ID，供回复中的 sticker:// 引用使用。
 
     Args:

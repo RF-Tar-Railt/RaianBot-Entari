@@ -19,16 +19,19 @@ from arclet.entari import (
     command,
     local_data,
     keeping,
+    use
 )
-from arclet.entari.plugin import disable_plugin, find_plugin
+from arclet.entari.plugin import find_plugin
 from arclet.entari.event.plugin import PluginLoadedSuccess
 from arclet.entari.event.base import ReactionAddedEvent
 from arclet.letoderea import BLOCK, Contexts
+from entari_plugin_llm.event.agent import RunStarted, RunCompleted, RunError, RunCancelled
 from entari_plugin_llm.chatlog.format import format_quote_blockquote
 from entari_plugin_llm.exception import ModelNotFoundError
 from entari_plugin_llm.manager import LLMSessionManager
 from entari_plugin_llm.config import _conf as llm_conf
 from entari_plugin_user import UserSession
+from satori import ChannelType
 
 from .config import DialogConfig
 from . import tools
@@ -173,3 +176,27 @@ async def _hook(event: PluginLoadedSuccess):
         if plg := find_plugin("entari_plugin_llm.handlers.chat"):
             if tasks := plg.disable():
                 await asyncio.wait(tasks)
+
+
+@use(RunStarted)
+async def _assign_reaction_start(sess: UserSession):
+    if sess.adapter in ("onebot", "milky") and sess.channel_type == ChannelType.TEXT:
+        await sess.session.reaction_create("289")
+
+
+@use(RunCompleted)
+async def _assign_reaction_finish(sess: UserSession):
+    if sess.adapter in ("onebot", "milky") and sess.channel_type == ChannelType.TEXT:
+        await sess.session.reaction_create("478")
+
+
+@use(RunError)
+async def _assign_reaction_error(sess: UserSession):
+    if sess.adapter in ("onebot", "milky") and sess.channel_type == ChannelType.TEXT:
+        await sess.session.reaction_create("357")
+
+
+@use(RunCancelled)
+async def _assign_reaction_cancel(sess: UserSession):
+    if sess.adapter in ("onebot", "milky") and sess.channel_type == ChannelType.TEXT:
+        await sess.session.reaction_create("479")
