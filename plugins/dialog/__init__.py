@@ -31,6 +31,7 @@ from entari_plugin_llm.exception import ModelNotFoundError
 from entari_plugin_llm.manager import LLMSessionManager
 from entari_plugin_llm.config import _conf as llm_conf
 from entari_plugin_user import UserSession
+from entari_plugin_user.depends import get_user_session
 from satori import ChannelType
 
 from .config import DialogConfig
@@ -145,9 +146,9 @@ async def llm_dialog(
 
 
 @listen(ReactionAddedEvent, priority=19, label="AI-对话")
-async def llm_dialog_reaction(sess: UserSession, ctx: Contexts, event: ReactionAddedEvent):
-    origin = await sess.session.message_get(event.message.id)
-    if not origin.user or origin.user.id != sess.session.account.self_id:
+async def llm_dialog_reaction(sess: Session, ctx: Contexts, event: ReactionAddedEvent):
+    origin = await sess.message_get(event.message.id)
+    if not origin.user or origin.user.id != sess.account.self_id:
         return BLOCK
     if random.random() < 0.1:
         return BLOCK
@@ -158,13 +159,14 @@ async def llm_dialog_reaction(sess: UserSession, ctx: Contexts, event: ReactionA
     else:
         reaction = face_id
     try:
+        user_sess = await get_user_session(sess)
         answer = await LLMSessionManager.chat(
             MessageChain(f"[用户对你的消息 {origin.content!r} 做了表情反应: {reaction}]"),
-            session=sess,
+            session=user_sess,
             ctx=ctx,
             addressed=True
         )
-        await LLMSessionManager.send_answer(sess, answer, ctx)
+        await LLMSessionManager.send_answer(user_sess, answer, ctx)
     except (RuntimeError, ModelNotFoundError, ModelProviderError) as e:
         await sess.send(MessageChain(str(e)))
     return BLOCK
