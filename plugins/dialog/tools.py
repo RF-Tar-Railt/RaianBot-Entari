@@ -94,3 +94,32 @@ async def render_html(session: Session, renderer: HtmlRenderer, html: str, width
     except Exception as e:
         return False
     return not not res
+
+
+@register_tool
+async def render_markdown(session: Session, renderer: HtmlRenderer, markdown: str, width: int = 800, height: int = 600) -> bool:
+    """将 Markdown 渲染为图片并发送给用户。
+
+    Args:
+        session (Session): 当前会话对象。
+        renderer (HtmlRenderer): HTML 渲染器实例。
+        markdown (str): 要渲染的 Markdown 内容。
+        width (int): 渲染图片的宽度。
+        height (int): 渲染图片的高度。
+    Returns:
+        bool: 图片是否成功发送给用户。
+    """
+    markdown = (
+            "<style>html, body { margin: 0; padding: 0; background-color: #fff; }</style>\n\n"
+            + markdown
+    )
+    image = await renderer.rasterize_markdown(
+        markdown,
+        raster=RasterOptions(width=width, height=height),
+    )
+    try:
+        res = await session.send([Image.of(raw=image.data, width=image.width, height=image.height, name="rendered-markdown")])
+    except Exception as e:
+        return False
+    return not not res
+

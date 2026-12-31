@@ -57,11 +57,11 @@ async def report(event: ExceptionEvent, app: Entari, render: md2img = md2img_get
 
 ## 异常内容：
 
-{exc}
+`{exc}`
 
 ## 异常追踪：
 
-```py
+```shell
 {traceback}
 ```
 """
