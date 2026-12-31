@@ -6,12 +6,12 @@ from operator import attrgetter
 
 from arclet.alconna import Alconna, Args, CommandMeta, Field, Option
 from arclet.entari import Entari, MessageChain, command, metadata, scheduler
-from entari_plugin_browser import md2img
 from entari_plugin_database import AsyncSession, select
 from entari_plugin_database import service as db_service
 from entari_plugin_user import UserSession
 from satori import Image
 
+from core.image import md2img, md2img_getter
 from tools.sk_autosign import bind, sign
 
 from .model import SKAutoSignRecord, SKAutoSignResultRecord
@@ -83,7 +83,7 @@ async def signup(db_sess: AsyncSession, user_sess: UserSession):
 
 
 @disp.assign("方法")
-async def signup_method():
+async def signup_method(render: md2img = md2img_getter()):
     text = """\
 # 森空岛方舟自动签到
 
@@ -101,8 +101,8 @@ B服：https://web-api.skland.com/account/info/ak-b
 
 **注意空格！！！**
 """
-    img = await md2img(text)
-    return MessageChain(Image.of(raw=img))
+    img = await render(text)
+    return MessageChain(Image.of(raw=img.data, width=img.width, height=img.height, name="sk_signup_method"))
 
 
 @disp.assign("绑定")

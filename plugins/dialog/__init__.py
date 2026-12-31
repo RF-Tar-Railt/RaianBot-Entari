@@ -20,12 +20,10 @@ from arclet.entari import (
 )
 from arclet.entari.event.base import ReactionAddedEvent
 from arclet.letoderea import BLOCK, Contexts
-from entari_plugin_llm.context import group_context
 from entari_plugin_llm.exception import ModelNotFoundError
 from entari_plugin_llm.manager import LLMSessionManager
 from entari_plugin_llm.config import _conf as llm_conf
 from entari_plugin_user import UserSession
-from satori import ChannelType, select, Author, Quote
 
 from .config import DialogConfig
 from . import tools
@@ -81,42 +79,6 @@ async def full_amount_command(sess: Session, switch: str | bool):
 async def _record(event: SendResponse):
     if event.result and event.session:
         RECORD.append(event.session.event.sn)
-
-
-@listen(MessageCreatedEvent, priority=2, label="群聊上下文缓存")
-async def buffer_group_message(session: UserSession, event: MessageCreatedEvent):
-    """记录群聊消息，供后续对话作为上下文使用"""
-    if llm_conf.group_context_limit <= 0 or event.channel.type != ChannelType.TEXT:
-        return
-
-    sender_name = (
-        (event.member.nick if event.member else None)
-        or session.user_name
-        or (event.user.nick or event.user.name if event.user else None)
-    )
-    sender = str(session.user_id) if not sender_name else f"{sender_name}({session.user_id})"
-    group_context.record(
-        f"{session.platform}:{event.channel.id}",
-        message_id=event.message.id,
-        sender=sender,
-        text=session.session.content,
-    )
-
-
-def quote_prefix(reply: Reply) -> str | None:
-    """把引用消息渲染成一段纯文本，避免 <author> 标签混进当前消息。"""
-    if not reply.quote.children:
-        return
-
-    author = select(reply.quote, Author)
-    if author:
-        name = author[0].name or author[0].id
-    else:
-        user = reply.origin.user
-        name = (user.name or user.id) if user is not None else "未知"
-
-    content = MessageChain(reply.quote.children).exclude(Author, Quote)
-    return f"[引用 {name}: {content!s}]"
 
 
 @listen(MessageCreatedEvent, priority=18, label="AI-对话")

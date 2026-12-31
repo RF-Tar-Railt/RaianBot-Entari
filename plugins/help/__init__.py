@@ -4,9 +4,10 @@ from arclet.alconna import Alconna, Args, CommandMeta, Field, command_manager
 from arclet.alconna.tools.formatter import MarkdownTextFormatter
 from arclet.entari import Entari, MessageChain, Ready, Session, command, metadata, plugin
 from arclet.entari.event.command import CommandOutput
-from entari_plugin_browser import md2img
 from satori.element import Custom, Image
 from tarina import lang
+
+from core.image import md2img, md2img_getter
 
 metadata(
     "帮助",
@@ -46,7 +47,7 @@ help_disp = command.mount(cmd_help, skip_for_unmatch=False).as_execute()
 
 
 @help_disp.handle(label="帮助菜单")
-async def help_send(session: Session, query: str, app: Entari):
+async def help_send(session: Session, query: str, app: Entari, render: md2img = md2img_getter()):
     if not query:
         md = f"""\
 # {session.account.self_info.user.name or "莱安"} {session.account.self_id} 帮助菜单
@@ -78,8 +79,8 @@ async def help_send(session: Session, query: str, app: Entari):
 """
         if session.account.platform == "qq":
             return MessageChain(Custom("markdown", children=[md]))
-        img = await md2img(md)
-        return MessageChain(Image.of(raw=img, name="help"))
+        img = await render(md)
+        return MessageChain(Image.of(raw=img.data, width=img.width, height=img.height, name="help"))
     if query.isdigit():
         cmds = list(command_manager.all_command_raw_help().keys())
         text = command_manager.get_command(cmds[int(query)]).get_help()
@@ -98,12 +99,12 @@ async def help_send(session: Session, query: str, app: Entari):
                 children=[text.replace("&#91;", "[").replace("&#93;", "]").replace("&lt;", "<").replace("&gt;", ">")],
             )
         )
-    img = await md2img(text)
-    return MessageChain(Image.of(raw=img, name=f"help_{query}"))
+    img = await render(text)
+    return MessageChain(Image.of(raw=img.data, width=img.width, height=img.height, name=f"help_{query}"))
 
 
 @plugin.listen(CommandOutput)
-async def convert_md_to_img(event: CommandOutput):
+async def convert_md_to_img(event: CommandOutput, render: md2img = md2img_getter()):
     if event.type == "help":
         if event.session.account.platform == "qq":
             return MessageChain(
@@ -117,8 +118,8 @@ async def convert_md_to_img(event: CommandOutput):
                     ],
                 )
             )
-        img = await md2img(event.content)
-        return MessageChain(Image.of(raw=img))
+        img = await render(event.content)
+        return MessageChain(Image.of(raw=img.data, width=img.width, height=img.height, name=f"help_{event.session.account.platform}"))
 
 
 @plugin.listen(Ready)

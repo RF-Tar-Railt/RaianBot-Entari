@@ -76,8 +76,26 @@ plugins:
     $disable: env.ENVIRONMENT != "dev"
   ::merge_quote: {}
 
-  entari_plugin_browser:
-    channel: chrome
+  entari_plugin_htmlrender:
+    provider: takumi
+    startup: probe
+    resources:
+      local_access:
+        allowed_paths:
+          - assets
+    provider_config:
+      font_families:
+        - HarmonyOS Sans SC
+        - qweather-icons
+      fonts:
+        - path: assets/fonts/HarmonyOS_Sans_SC_Medium.ttf
+          name: HarmonyOS Sans SC
+          weight: 400
+          generic_family: sans-serif
+        - path: assets/fonts/qweather-icons.ttf
+          name: qweather-icons
+          weight: 400
+          generic_family: sans-serif
 
   entari_plugin_server:
     host: ${{ env.ENTARI_SERVER_HOST }}
@@ -107,17 +125,7 @@ plugins:
       ::generic: {}
       ::plugin_manager: {}
       ::image_vision: {}
-      ::agno.tools.exa.ExaTools:
-        $call_limit: 2
-        # https://docs.agno.com/tools/toolkits/search/exa
-        api_key: ${{ env.EXA_API_KEY }}
-        enable_search: true
-        enable_get_contents: true
-        enable_find_similar: true
-        enable_answer: true
-        enable_research: false
-        text: true
-        text_length_limit: 1000
+      ::deepseek_web: {}
       ::no_reply: {}
     models:
       - name: "deepseek/deepseek-flash"

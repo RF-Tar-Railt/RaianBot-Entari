@@ -2,33 +2,32 @@
 
 <head>
   <meta charset="utf8">
-  <link rel="stylesheet" href="{{ csspath }}/weather.css">
-  <link rel="stylesheet" href="{{ csspath }}/qweather-icons.css">
-  <script>
-window.onload = function () {
-    color();
-};
-function color() {
-    var date = new Date();
-    var current_hour = date.getHours();
-
-    if (!(current_hour >= 6 && current_hour < 18)) {
-        document.body.style.backgroundImage = "linear-gradient(rgb(25 23 58), rgb(25 29 45))";
-        document.getElementById("today-weather").style.backgroundImage = "linear-gradient(225deg, #0d3447, #0e0e2c)";
-        document.getElementById("air").style.backgroundImage = "linear-gradient(225deg, #191a5b, #090b1e)";
-        document.getElementById("hours-weather").style.backgroundImage = "linear-gradient(225deg, #0d294b, #1c1c27)";
-        document.getElementById("days-weather").style.backgroundImage = "linear-gradient(225deg, #0f2a4b, #0f0f14)";
-        air = document.getElementsByName("warning-box");
-        for (var i = 0; i <air.length; i++) {
-          air[i].style.backgroundImage = "linear-gradient(225deg, #55112a, #160511)";
-        }
-        document.body.style.color = "#cecece";
+  <style>
+    {% include "css/weather.css" %}
+    {% include "css/qweather-icons.css" %}
+    body.night {
+      background-image: linear-gradient(rgb(25 23 58), rgb(25 29 45));
+      color: #cecece;
     }
-}
-</script>
+    body.night .today-weather {
+      background-image: linear-gradient(225deg, #0d3447, #0e0e2c);
+    }
+    body.night .air {
+      background-image: linear-gradient(225deg, #191a5b, #090b1e);
+    }
+    body.night .hours-weather {
+      background-image: linear-gradient(225deg, #0d294b, #1c1c27);
+    }
+    body.night .days-weather {
+      background-image: linear-gradient(225deg, #0f2a4b, #0f0f14);
+    }
+    body.night .warning-box {
+      background-image: linear-gradient(225deg, #55112a, #160511);
+    }
+  </style>
 </head>
 
-<body>
+<body class="{% if is_night %}night{% endif %}">
   <div class="main">
     <div class="today-weather" id="today-weather">
       <div class="today-top">
@@ -66,7 +65,7 @@ function color() {
       </div>
     </div>
 
-    {% for w in warning["warning"] %}
+    {% for w in warnings %}
     <div class="warning-box" id="warning-box" name="warning-box">
       <div class="warning-side">
         <div class="warning-icon"><em class="qi-{{ w['type'] }}"></em></div>

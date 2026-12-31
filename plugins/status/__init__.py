@@ -3,10 +3,11 @@ from datetime import datetime
 
 from arclet.entari import Image, MessageChain, command, keeping, metadata, plugin
 from arclet.entari.event.lifespan import AccountUpdate
-from entari_plugin_browser import text2img
 from jinja2 import Environment
 from jinja2.meta import find_undeclared_variables
 from satori import LoginStatus
+
+from core.image import text2img_getter, text2img
 
 from .config import StatusConfig
 from .data import (
@@ -101,6 +102,7 @@ async def render_template() -> str:
 
 
 @command.on("status")
-async def status():
+async def status(render: text2img = text2img_getter()):
     text = await render_template()
-    return MessageChain(Image.of(raw=await text2img(text)))
+    text_img = await render(text)
+    return MessageChain(Image.of(raw=text_img.data, width=text_img.width, height=text_img.height))

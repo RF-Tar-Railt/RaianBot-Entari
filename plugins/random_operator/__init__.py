@@ -1,7 +1,7 @@
 from arclet.alconna import Alconna, Args, CommandMeta, Field
 from arclet.entari import At, Image, Member, MessageChain, Session, User, command, metadata
 from arknights_toolkit.random_operator import RandomOperator
-from entari_plugin_browser import text2img
+from core.image import text2img, text2img_getter
 
 metadata(
     name="随机干员信息",
@@ -27,7 +27,7 @@ ro_disp = command.mount(cmd, skip_for_unmatch=False).as_execute()
 
 
 @ro_disp
-async def ro(sess: Session, name: command.Match[At | str], user: User, member: Member | None = None):
+async def ro(sess: Session, name: command.Match[At | str], user: User, member: Member | None = None, render: text2img = text2img_getter()):
     """依据名字随机生成干员"""
     gen = RandomOperator()
     if name.available:
@@ -46,5 +46,5 @@ async def ro(sess: Session, name: command.Match[At | str], user: User, member: M
     else:
         text = gen.generate(getattr(member, "nick", None) or user.name or user.id)
 
-    data = await text2img(text)
-    return MessageChain(Image.of(raw=data))
+    data = await render(text)
+    return MessageChain(Image.of(raw=data.data, width=data.width, height=data.height, name="random_operator"))

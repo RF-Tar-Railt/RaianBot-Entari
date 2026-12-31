@@ -1,13 +1,12 @@
 from __future__ import annotations
 
-import arclet.entari.config.models.pyd  # noqa: F401
 from arclet.alconna import Alconna, Args, CommandMeta, Field
-from arclet.entari import Image, MessageChain, Session, command, local_data, metadata, plugin
-from entari_plugin_browser import playwright_api
+from arclet.entari import Image, MessageChain, Session, command, metadata, plugin
+from entari_plugin_htmlrender import HtmlRenderer
 from entari_plugin_llm import LLMToolEvent
 
-from tools.heweather import CityNotFoundError, HeWeather, render
-from tools.heweather.data import QWeatherConfig
+from .data import CityNotFoundError, HeWeather, QWeatherConfig
+from .render import render
 
 metadata(
     name="天气查询",
@@ -39,11 +38,10 @@ cfg = plugin.plugin_config(QWeatherConfig)
 
 heweather = HeWeather(cfg)
 hourlytype = cfg.hourlytype
-cache_dir = local_data.get_cache_dir("weather")
 
 
 @weather_disp.handle(label="天气")
-async def weather(session: Session, city: command.Match[str]):
+async def weather(session: Session, city: command.Match[str], renderer: HtmlRenderer):
     """查询和风天气"""
     if city.available:
         city_name = city.result
@@ -56,14 +54,9 @@ async def weather(session: Session, city: command.Match[str]):
         data = await heweather.load_data(city_name)
     except CityNotFoundError:
         return "地点是...空气吗?? >_<"
-    file = cache_dir / f"{data.city_id}.html"
-    with file.open("w+", encoding="utf-8") as f:
-        f.write(await render(data, hourlytype))
 
-    async with playwright_api.page(viewport={"width": 1000, "height": 300}, device_scale_factor=2) as page:
-        await page.goto(file.absolute().as_uri())
-        img = await page.screenshot(type="jpeg", quality=80, full_page=True, scale="device")
-    return MessageChain(Image.of(raw=img, mime="image/jpeg"))
+    image = await render(renderer, data, hourlytype)
+    return MessageChain(Image.of(raw=image.data, mime="image/jpeg"))
 
 
 tools = plugin.dispatch(LLMToolEvent)

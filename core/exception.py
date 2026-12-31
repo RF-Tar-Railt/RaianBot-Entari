@@ -5,12 +5,12 @@ from io import StringIO
 from arclet.entari import Entari, listen
 from arclet.entari.config import EntariConfig
 from arclet.letoderea import ExceptionEvent
-from entari_plugin_browser import md2img
 from satori import Image
 
 from tools.tencentcloud import TencentCloudApi
 
 from .config import cfg
+from .image import md2img, md2img_getter
 
 api = TencentCloudApi(
     cfg.tencentcloud.secret_id,
@@ -19,7 +19,7 @@ api = TencentCloudApi(
 
 
 @listen(ExceptionEvent, priority=13)
-async def report(event: ExceptionEvent, app: Entari):
+async def report(event: ExceptionEvent, app: Entari, render: md2img = md2img_getter()):
     # if isinstance(event.exception, NetworkError):
     #     args = event.exception.args
     #     if args[1]["code"] == 500 and "GROUP_CHAT_LIMITED" in args[1]["msg"]:
@@ -65,13 +65,13 @@ async def report(event: ExceptionEvent, app: Entari):
 {traceback}
 ```
 """
-    img = await md2img(template.format_map(data), 1500)
+    img = await render(template.format_map(data), 1500)
     accounts = [acc for acc in app.accounts.values() if acc.platform in ("onebot", "milky")]
     for account in accounts:
         async for friend in account.friend_list():
             if friend.user and int(friend.user.id) in qqs:
                 try:
-                    await account.send_private_message(friend.user, [Image.of(raw=img)])
+                    await account.send_private_message(friend.user, [Image.of(raw=img.data, width=img.width, height=img.height)])
                 except Exception as e:
                     print(f"Failed to send message to {friend.user.id}: {e}")
                 break

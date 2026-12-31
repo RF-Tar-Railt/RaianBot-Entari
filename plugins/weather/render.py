@@ -4,36 +4,39 @@ import platform
 from datetime import UTC, datetime
 from pathlib import Path
 
-import jinja2
+from entari_plugin_htmlrender import HtmlRenderer, RasterOptions, RenderedImage, TemplateRef
 
 from .data import HeWeatherData
 from .model import Air, Daily, Hourly, HourlyType
 
-template_path = (Path(__file__).parent / "assets").absolute()
+asset_path = Path(__file__).resolve().parents[2] / "assets"
 
 
-async def render(weather: HeWeatherData, hourly_type: HourlyType) -> str:
+async def render(
+    renderer: HtmlRenderer,
+    weather: HeWeatherData,
+    hourly_type: HourlyType,
+) -> RenderedImage:
+    current_hour = datetime.now().hour
     air = None
     if weather.air:
         if weather.air.now:
             air = add_tag_color(weather.air.now)
-    templates = {
-        "csspath": (template_path / "css").as_uri(),
+    variables = {
         "now": weather.now.now,
         "days": add_date(weather.daily.daily),
         "city": weather.name,
-        "warning": weather.warning,
+        "warnings": weather.warning.warning if weather.warning and weather.warning.warning else [],
         "air": air,
         "hours": add_hour_data(weather.hourly.hourly, hourly_type),
+        "is_night": current_hour < 6 or current_hour >= 18,
     }
 
-    template_env = jinja2.Environment(
-        autoescape=True,
-        loader=jinja2.FileSystemLoader(template_path),
-        enable_async=True,
+    return await renderer.rasterize_template(
+        TemplateRef(asset_path, "templates/weather.html"),
+        variables,
+        raster=RasterOptions(width=1000, format="jpeg", quality=80),
     )
-    template = template_env.get_template("weather.html")
-    return await template.render_async(**templates)
 
 
 def add_hour_data(hourly: list[Hourly], hourly_type: int):

@@ -4,13 +4,6 @@
 * License:  Code for MIT, Icons for CC BY 4.0
 */
 
-@font-face {
-  font-family: "qweather-icons";
-  src: url("../fonts/qweather-icons.woff2?6f3002707c50c5ebabadf80f467656a8") format("woff2"),
-url("../fonts/qweather-icons.woff?6f3002707c50c5ebabadf80f467656a8") format("woff"),
-url("../fonts/qweather-icons.ttf?6f3002707c50c5ebabadf80f467656a8") format("truetype");
-}
-
 [class^="qi-"]::before,
 [class*=" qi-"]::before {
   display: inline-block;
