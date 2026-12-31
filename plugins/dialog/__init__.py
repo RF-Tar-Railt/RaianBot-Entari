@@ -183,7 +183,7 @@ async def llm_dialog_reaction(sess: UserSession, ctx: Contexts, event: ReactionA
     origin = await sess.session.message_get(event.message.id)
     if not origin.user or origin.user.id != sess.session.account.self_id:
         return BLOCK
-    if random.random() >= llm_conf.get_chance_of(sess.session):
+    if random.random() < 0.1:
         return BLOCK
     face_id = event.emoji.id
     face = qface.query(face_id)

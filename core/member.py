@@ -16,14 +16,7 @@ async def on_member_leave(session: Session[GuildMemberRemovedEvent]):
     async for channel in session.channel_list():
         if channel.type is ChannelType.TEXT:
             if session.account.platform == "qq":
-                await session.account.protocol.send_message(
-                    channel,
-                    [
-                        f"可惜了！\n{session.event.user.id}退群了！",
-                        Button.input("/功能 禁用 member_leave")("取消退群提醒"),
-                    ],
-                    referrer=session.referrer,
-                )
+                return
             else:
                 await session.account.protocol.send_message(
                     channel,
