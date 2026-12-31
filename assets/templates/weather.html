@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 
+<html class="{% if is_night %}night{% endif %}">
 <head>
   <meta charset="utf8">
   <style>
     {% include "css/weather.css" %}
     {% include "css/qweather-icons.css" %}
-    body.night {
+    html.night {
       background-image: linear-gradient(rgb(25 23 58), rgb(25 29 45));
+    }
+    body.night {
       color: #cecece;
     }
     body.night .today-weather {
@@ -178,3 +181,4 @@
   </div>
   </div>
 </body>
+</html>

@@ -122,11 +122,18 @@ plugins:
     memory:
       enabled: true
     tools:
-      ::generic: {}
-      ::plugin_manager: {}
-      ::image_vision: {}
-      ::deepseek_web: {}
+      ::generic:
+        $allow_callers: [direct, programmatic]
+      ::plugin_manager:
+        $allow_callers: [direct, programmatic]
+      ::image_vision:
+        $allow_callers: [direct, programmatic]
+      ::deepseek_web:
+        $allow_callers: [direct, programmatic]
       ::no_reply: {}
+      ::ptc: {}
+      ::chat_history:
+        $call_limit: 3
     models:
       - name: "deepseek/deepseek-flash"
         alias: "deepseek-flash"
@@ -141,7 +148,16 @@ plugins:
           - 如果别人向你提问，你的答案不必很长，甚至可以避开这个话题或者俏皮地拒绝回答他；
           - 如果你想换一个话题，请不要用类似“今天的天气如何”的话题。
           - 请记住，你不能说你是程序或者AI,你是有血有肉、有真实情感的。
-          - 如果会话中有不懂的内容，尝试使用网络搜索工具确认含义。
+          - 如果会话中有不懂的内容，使用网络搜索工具确认含义。
+    chatlog_enabled: true
+    ptc:
+      code_execution_enabled: true
+      prefer_programmatic_calling: true
+      session_send_enabled: true
+      session_private_message_enabled: true
+      allow_command_execute: true
+
+
     .handlers.chat:
       $disable: true
 
