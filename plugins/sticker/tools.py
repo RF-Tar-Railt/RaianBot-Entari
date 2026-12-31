@@ -55,7 +55,7 @@ async def send_sticker(session: Session, query: str):
         return STOP
 
     extra = image_extra(session.account.platform, session.account.adapter)
-    image = Image.of(raw=data, mime=item.mime, name=item.id, extra=extra or None)
+    image = Image.of(raw=data, mime=item.mime, extra=extra or None)
     await session.send(MessageChain([image]))
     return f"已发送表情包：{item.description}"
 

@@ -162,10 +162,10 @@ async def inject_sticker_instructions(event: LLMCollectVariableEvent) -> None:
         "方式一：调用 send_sticker(query) 工具，query 是表情包 id，或画面/情绪描述。",
         '方式二：在回复文本里直接写 <img src="sticker://表情包ID"/>，系统会自动替换成真实表情。',
     ]
-    shown = items[:_conf.catalog_limit] if _conf.catalog_limit > 0 else []
-    if shown:
-        lines.append("可用表情包（id｜描述｜情绪）：")
-        lines.extend(f"- {item.id}｜{item.description}｜{item.emotion}".rstrip("｜") for item in shown)
+    # shown = items[:_conf.catalog_limit] if _conf.catalog_limit > 0 else []
+    # if shown:
+    #     lines.append("可用表情包（id｜描述｜情绪）：")
+    #     lines.extend(f"- {item.id}｜{item.description}｜{item.emotion}".rstrip("｜") for item in shown)
     event.instructions.append("\n".join(lines))
 
 
@@ -191,7 +191,7 @@ async def rewrite_sticker_refs(event: LLMResponseEvent) -> MessageChain | None:
                 event.session.account.platform,
                 event.session.account.adapter,
             )
-            chain.append(Image.of(raw=store.read(item), mime=item.mime, name=item.id, extra=extra or None))
+            chain.append(Image.of(raw=store.read(item), mime=item.mime, extra=extra or None))
         else:
             chain.append(element)
 

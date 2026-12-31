@@ -106,7 +106,6 @@ plugins:
     tools:
       ::generic: {}
       ::plugin_manager: {}
-      ::webpage_processor: {}
       ::image_vision: {}
       ::agno.tools.exa.ExaTools:
         $call_limit: 2

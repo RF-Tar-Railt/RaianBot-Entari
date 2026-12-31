@@ -58,10 +58,10 @@ def image_extra(
     if platform == "qq-client":
         kind = adapter_kind(adapter)
         if kind == "onebot":
-            return {"onebot:subType": "1"}
+            return {"onebot:subType": "1", "onebot:summary": "[动画表情]"}
         if kind == "milky":
             # milky 适配器读取 sub_type（源码里还有一个 subTyoe 的 typo 回退）
-            return {"sub_type": "sticker", "milky:subType": "sticker"}
+            return {"sub_type": "sticker", "milky:subType": "sticker", "milky:summary": "[动画表情]"}
     return {}
 
 

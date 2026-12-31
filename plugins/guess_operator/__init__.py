@@ -6,7 +6,7 @@ from arclet.alconna import Alconna, Args, CommandMeta, Kw, Option
 from arclet.entari import Button, Entari, Image, MessageCreatedEvent, Session, command, local_data, metadata
 from arclet.letoderea import step_out
 from arknights_toolkit.wordle import Guess, OperatorWordle
-from satori import ChannelType, Text
+from satori import Text
 from satori.element import Custom
 
 # from satori.element import Custom
@@ -123,7 +123,7 @@ async def guess(
     guess_cache = await app.cache.get("$guess", [])
     guess_cache.append(session)
     await app.cache.set("$guess", guess_cache)
-    siter = step_out(MessageCreatedEvent, waiter, block=session.channel.type is ChannelType.DIRECT)
+    siter = step_out(MessageCreatedEvent, waiter, block=True)
     async for resp in siter(timeout=120, default=(False, session)):
         if resp is None:
             continue
