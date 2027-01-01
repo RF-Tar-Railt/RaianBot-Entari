@@ -5,6 +5,7 @@ from io import StringIO
 from arclet.entari import Entari, listen
 from arclet.entari.config import EntariConfig
 from arclet.letoderea import ExceptionEvent
+from entari_plugin_llm import LLMToolEvent
 from satori import Image
 
 from tools.tencentcloud import TencentCloudApi
@@ -24,6 +25,8 @@ async def report(event: ExceptionEvent, app: Entari, render: md2img = md2img_get
     #     args = event.exception.args
     #     if args[1]["code"] == 500 and "GROUP_CHAT_LIMITED" in args[1]["msg"]:
     #         return
+    if isinstance(event.origin, LLMToolEvent):
+        return
     with StringIO() as fp:
         traceback.print_tb(event.exception.__traceback__, file=fp)
         tb = fp.getvalue()

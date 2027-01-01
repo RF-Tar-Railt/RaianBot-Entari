@@ -33,6 +33,7 @@ from entari_plugin_llm.config import _conf as llm_conf
 from entari_plugin_user import UserSession
 from entari_plugin_user.depends import get_user_session
 from satori import ChannelType
+from satori.exception import BadRequestException
 
 from .config import DialogConfig
 from . import tools
@@ -182,31 +183,55 @@ async def _hook(event: PluginLoadedSuccess):
 
 @use(RunStarted)
 async def _assign_reaction_start(sess: Session | None = None):
-    if not sess:
+    if not sess or not isinstance(sess.event, MessageCreatedEvent):
         return
-    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
-        await sess.reaction_create("289")
+    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT and sess.user.id != sess.account.self_id:
+        try:
+            await sess.reaction_create("289")
+        except BadRequestException:
+            pass
 
 
 @use(RunCompleted)
-async def _assign_reaction_finish(sess: Session| None = None):
-    if not sess:
+async def _assign_reaction_finish(sess: Session | None = None):
+    if not sess or not isinstance(sess.event, MessageCreatedEvent):
         return
-    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
-        await sess.reaction_create("478")
+    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT and sess.user.id != sess.account.self_id:
+        try:
+            await sess.reaction_delete("289")
+        except BadRequestException:
+            pass
+        try:
+            await sess.reaction_create("478")
+        except BadRequestException:
+            pass
 
 
 @use(RunError)
-async def _assign_reaction_error(sess: Session| None = None):
-    if not sess:
+async def _assign_reaction_error(sess: Session | None = None):
+    if not sess or not isinstance(sess.event, MessageCreatedEvent):
         return
-    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
-        await sess.reaction_create("357")
+    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT and sess.user.id != sess.account.self_id:
+        try:
+            await sess.reaction_delete("289")
+        except BadRequestException:
+            pass
+        try:
+            await sess.reaction_create("357")
+        except BadRequestException:
+            pass
 
 
 @use(RunCancelled)
-async def _assign_reaction_cancel(sess: Session| None = None):
-    if not sess:
+async def _assign_reaction_cancel(sess: Session | None = None):
+    if not sess or not isinstance(sess.event, MessageCreatedEvent):
         return
-    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT:
-        await sess.reaction_create("479")
+    if sess.account.adapter in ("onebot", "milky") and sess.channel.type == ChannelType.TEXT and sess.user.id != sess.account.self_id:
+        try:
+            await sess.reaction_delete("289")
+        except BadRequestException:
+            pass
+        try:
+            await sess.reaction_create("479")
+        except BadRequestException:
+            pass

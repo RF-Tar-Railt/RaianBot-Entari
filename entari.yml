@@ -129,6 +129,7 @@ plugins:
       ::image_vision:
         $allow_callers: [direct, programmatic]
       ::deepseek_web:
+        api_key: ${{ env.DEEPSEEK_API_KEY }}
         $allow_callers: [direct, programmatic]
       ::no_reply: {}
       ::ptc: {}
